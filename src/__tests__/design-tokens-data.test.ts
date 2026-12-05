@@ -41,7 +41,7 @@ describe('bundled token file', () => {
     faces.forEach((face) => {
       const [, path] = /^url\("\.\/fonts\/([^"]+)"\) format\("woff2"\)$/.exec(
         face.source
-      ) ?? [, ''];
+      ) ?? ['', ''];
 
       assert.ok(path, `${face.id}: ${face.source}`);
       assert.ok(

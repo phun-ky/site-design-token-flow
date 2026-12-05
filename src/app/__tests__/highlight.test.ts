@@ -13,6 +13,7 @@ describe('loadHighlighter', () => {
 
     assert.match(
       json,
+      // eslint-disable-next-line @stylistic/max-len -- one regex, readable as the HTML it matches
       /^<pre class="shiki shiki-themes Accessible \(AA\) Light Accessible \(AA\) Dark"/
     );
     assert.match(json, /--shiki-light:#[0-9A-F]{6};--shiki-dark:#[0-9A-F]{6}/i);

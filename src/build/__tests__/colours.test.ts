@@ -118,7 +118,7 @@ const id = document.querySelector('#groups');`;
   });
 
   it('keeps going after escaped quotes', () => {
-    const source = `const a = 'it\\'s #fff';\nconst b = "#000";`;
+    const source = "const a = 'it\\'s #fff';\nconst b = \"#000\";";
 
     assert.deepEqual(findScriptColours(source), [
       { line: 1, colour: '#fff' },

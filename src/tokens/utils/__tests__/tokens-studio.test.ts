@@ -13,6 +13,9 @@ import {
   type ExportToken
 } from '../tokens-studio';
 
+/** A token document read without its types, to reach into it */
+type Loose = { [key: string]: Loose };
+
 // Modelled on the plugin's storage schemas and sd-transforms' README:
 // three sets, two themes in one group, and a value of every shape
 const FILE = {
@@ -124,9 +127,8 @@ const FILE = {
 };
 const file = readTokensStudio(FILE);
 const light = convertTokensStudio(file, setsForTheme(file, file.themes[0]));
-const doc = light.document as Record<string, any>;
-const ext = (token: Record<string, any>) =>
-  token.$extensions[DTF_EXTENSION_KEY].tokensStudio;
+const doc = light.document as Loose;
+const ext = (token: Loose) => token.$extensions[DTF_EXTENSION_KEY].tokensStudio;
 
 describe('isTokensStudio', () => {
   it('tells Tokens Studio files from DTCG files', () => {
@@ -371,10 +373,10 @@ describe('convertTokensStudio', () => {
     });
     const result = convertTokensStudio(dtcg, setsForTheme(dtcg));
 
-    assert.deepEqual(
-      (result.document as Record<string, any>).space.base.$value,
-      { value: 4, unit: 'px' }
-    );
+    assert.deepEqual((result.document as Loose).space.base.$value, {
+      value: 4,
+      unit: 'px'
+    });
   });
 
   it('keeps references to a linked set as references, and to others as values (#129)', () => {
@@ -393,7 +395,7 @@ describe('convertTokensStudio', () => {
       ['yours']
     );
     // Set names are not part of token names
-    const semantic = document as Record<string, any>;
+    const semantic = document as Loose;
 
     assert.equal(converted, 2);
     assert.equal(semantic.text.$value, '{red}');
@@ -448,7 +450,7 @@ describe('toTokensStudio', () => {
       }
     );
 
-    const back = toTokensStudio(tokens, doc.$extensions) as Record<string, any>;
+    const back = toTokensStudio(tokens, doc.$extensions) as Loose;
 
     assert.deepEqual(back.core.space.base, {
       value: '12px',
@@ -520,14 +522,14 @@ describe('toTokensStudio', () => {
 describe('convertTokensStudio, less common values', () => {
   const convert = (
     tokens: Record<string, unknown>,
-    uses?: Record<string, any>
+    uses?: Parameters<typeof convertTokensStudio>[1]
   ) => {
     const one = readTokensStudio(tokens);
 
     return convertTokensStudio(one, uses ?? setsForTheme(one));
   };
   const valueOf = (tokens: Record<string, unknown>, name = 'a') =>
-    (convert(tokens).document as Record<string, any>)[name];
+    (convert(tokens).document as Loose)[name];
   const leftOut = (tokens: Record<string, unknown>) =>
     convert(tokens).notes.find(({ kind }) => kind === 'left-out')?.detail;
 
@@ -643,16 +645,13 @@ describe('convertTokensStudio, less common values', () => {
     });
 
     assert.equal(shadow.$value.length, 1);
-    assert.equal(
-      (gradient.document as Record<string, any>).a.$value[1].position,
-      1
-    );
+    assert.equal((gradient.document as Loose).a.$value[1].position, 1);
     assert.deepEqual(
       [...gradient.notes, ...transition.notes].map(({ kind }) => kind),
       ['changed', 'changed']
     );
     assert.deepEqual(
-      (transition.document as Record<string, any>).a.$value.timingFunction,
+      (transition.document as Loose).a.$value.timingFunction,
       [0, 0, 1, 1]
     );
   });
@@ -664,7 +663,7 @@ describe('convertTokensStudio, less common values', () => {
         type: 'typography'
       }
     });
-    const value = (result.document as Record<string, any>).a.$value;
+    const value = (result.document as Loose).a.$value;
 
     assert.deepEqual(value.fontSize, { value: 16, unit: 'px' });
     assert.equal(value.lineHeight, 1.2);
@@ -713,19 +712,15 @@ describe('convertTokensStudio, less common values', () => {
         }
       });
     const hex = (modify: Record<string, unknown>) =>
-      (modified(modify).document as Record<string, any>).a?.$value.hex;
+      (modified(modify).document as Loose).a?.$value.hex;
 
     assert.equal(
       hex({ type: 'darken', value: '0.2', space: 'hsl' }),
       '#2952a3'
     );
     assert.equal(
-      (
-        modified({ type: 'alpha', value: '0.5' }).document as Record<
-          string,
-          any
-        >
-      ).a.$value.alpha,
+      (modified({ type: 'alpha', value: '0.5' }).document as Loose).a.$value
+        .alpha,
       0.5
     );
     assert.equal(
@@ -767,7 +762,7 @@ describe('convertTokensStudio, less common values', () => {
       },
       c: { value: '#000', type: 'color', $deprecated: true }
     });
-    const doc = result.document as Record<string, any>;
+    const doc = result.document as Loose;
 
     assert.match(
       result.notes.find(({ name }) => name === 'a')?.detail ?? '',
@@ -787,7 +782,7 @@ describe('convertTokensStudio, less common values', () => {
       core: 'reference',
       theme: 'included'
     });
-    const doc = result.document as Record<string, any>;
+    const doc = result.document as Loose;
 
     assert.equal(doc.blue, undefined);
     // Not a reference: its target isn't in the document
@@ -857,7 +852,7 @@ describe('toTokensStudio, every DTCG type', () => {
         }
       }
     };
-    const back = toTokensStudio(tokens, root).global as Record<string, any>;
+    const back = toTokensStudio(tokens, root).global as Loose;
 
     assert.deepEqual(back.w, { $value: '{weight.bold}', $type: 'fontWeights' });
     assert.equal(back.p3.$value, 'color(display-p3 1 0 0)');

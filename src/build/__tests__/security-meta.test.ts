@@ -26,7 +26,6 @@ const PAGE = `<!doctype html>
   </head>
   <body></body>
 </html>`;
-
 const getPolicy = (html: string): string => {
   const match = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(
     html

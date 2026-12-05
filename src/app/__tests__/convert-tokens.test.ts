@@ -4,6 +4,9 @@ import { describe, it } from 'node:test';
 import type { DTCGDocument } from '../../tokens';
 import { convertTokenText, YOUR_TOKENS_SET } from '../convert-tokens';
 
+/** A token document read without its types, to reach into it */
+type Loose = { [key: string]: Loose };
+
 const STUDIO = JSON.stringify({
   core: { red: { value: '#c14242', type: 'color' } },
   light: { accent: { value: '{red}', type: 'color' } },
@@ -118,7 +121,7 @@ describe('convertTokenText', () => {
     });
     const alone = convertTokenText(text);
     const added = convertTokenText(text, { yours });
-    const document = added?.conversion.document as Record<string, any>;
+    const document = added?.conversion.document as Loose;
     const details =
       document.$extensions['net.phun-ky.design-token-flow'].tokensStudio;
 
@@ -130,7 +133,10 @@ describe('convertTokenText', () => {
     assert.equal(document.semantic.soft.$value.alpha, 0.5);
     // Your tokens are not part of the file's export
     assert.equal(YOUR_TOKENS_SET in details.remainder, false);
-    assert.equal(details.order.includes(YOUR_TOKENS_SET), false);
+    assert.equal(
+      (details.order as unknown as string[]).includes(YOUR_TOKENS_SET),
+      false
+    );
     // Tokens that can't be read are passed over
     assert.equal(
       convertTokenText(text, { yours: [] as unknown as DTCGDocument })

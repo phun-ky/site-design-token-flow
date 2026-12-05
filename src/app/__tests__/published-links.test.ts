@@ -17,9 +17,8 @@ const USER = '00000000-0000-4000-8000-000000000001';
 const PATH = `${USER}/11111111-1111-4111-8111-111111111111.json`;
 /** fetch that answers with a status and a JSON body, and records the request */
 const respond = (status: number, body: unknown = {}) =>
-  mock.fn(
-    async (_url: string | URL | Request, _init?: RequestInit) =>
-      new Response(JSON.stringify(body), { status })
+  mock.fn<typeof fetch>(
+    async () => new Response(JSON.stringify(body), { status })
   );
 const request = (fetch: ReturnType<typeof respond>) => {
   const [url, init] = fetch.mock.calls[0].arguments;

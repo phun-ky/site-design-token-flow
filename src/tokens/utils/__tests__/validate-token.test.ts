@@ -26,7 +26,6 @@ const typography = {
   letterSpacing: px(0),
   lineHeight: 1.5
 };
-
 /** Asserts the error class, and that the message names the token and field */
 const rejects = (
   $type: unknown,
@@ -299,6 +298,7 @@ describe('flattenTokens with invalid values', () => {
       {
         name: 'TypeError',
         message:
+          // eslint-disable-next-line @stylistic/max-len -- one regex, readable as the message it matches
           /^Invalid token "size\.radius" \(dimension\): \$value\.value must be a number/
       }
     );
@@ -448,6 +448,7 @@ describe('flattenTokens checks the $type of referenced tokens', () => {
       {
         name: 'TypeError',
         message:
+          // eslint-disable-next-line @stylistic/max-len -- one regex, readable as the message it matches
           /\$value\.dashArray\[0\] must be a dimension or a reference to a dimension token/
       }
     );
@@ -490,6 +491,7 @@ describe('flattenTokens checks the $type of referenced tokens', () => {
       {
         name: 'TypeError',
         message:
+          // eslint-disable-next-line @stylistic/max-len -- one regex, readable as the message it matches
           /"odd" \(color\): \$value\.components\[0\] must be a value, not a reference, got "\{line\.body\} \(a number token\)"/
       }
     );

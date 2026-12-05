@@ -6,6 +6,9 @@ import type { DTCGDocument } from '../../types/tokens';
 import { DTF_EXTENSION_KEY, validateTokens } from '../design-tokens';
 import { mergeTokenDocuments } from '../merge-tokens';
 
+/** A token document read without its types, to reach into it */
+type Loose = { [key: string]: Loose };
+
 const red = { colorSpace: 'srgb', components: [1, 0, 0] };
 const blue = { colorSpace: 'srgb', components: [0, 0, 1] };
 const BASE = {
@@ -40,7 +43,7 @@ describe('mergeTokenDocuments', () => {
         blue: { $value: blue }
       }
     } as unknown as DTCGDocument);
-    const accent = (document as Record<string, any>).color.accent;
+    const accent = (document as Loose).color.accent;
 
     assert.deepEqual(overwritten, [
       { name: 'color.accent', before: '{color.red}', after: '{color.blue}' }
@@ -59,7 +62,7 @@ describe('mergeTokenDocuments', () => {
         size: { $type: 'number', ratio: { $value: 1.5 } }
       } as unknown as DTCGDocument
     );
-    const size = (document as Record<string, any>).size;
+    const size = (document as Loose).size;
 
     assert.equal(size.$type, 'dimension');
     assert.equal(size.ratio.$type, 'number');
@@ -87,7 +90,7 @@ describe('mergeTokenDocuments', () => {
       },
       color: { $type: 'color', $value: red }
     } as unknown as DTCGDocument);
-    const merged = document as Record<string, any>;
+    const merged = document as Loose;
 
     assert.deepEqual(merged.space.s.tight.$value, { value: 2, unit: 'px' });
     assert.deepEqual(merged.color, { $type: 'color', $value: red });
@@ -140,10 +143,7 @@ describe('mergeTokenDocuments', () => {
     const { tokens, problems } = validateTokens(document);
 
     assert.deepEqual(problems, []);
-    assert.equal(
-      (document as Record<string, any>).brand.$description,
-      'The brand'
-    );
+    assert.equal((document as Loose).brand.$description, 'The brand');
     assert.ok(tokens.some(({ name }) => name === 'brand.red'));
   });
 
@@ -157,7 +157,7 @@ describe('mergeTokenDocuments', () => {
         ratio: { $type: 'number', golden: { $value: 1.618 } }
       } as unknown as DTCGDocument
     );
-    const merged = document as Record<string, any>;
+    const merged = document as Loose;
 
     assert.equal(merged.size.$type, undefined);
     assert.equal(merged.ratio.$type, 'number');
@@ -189,7 +189,7 @@ describe('mergeTokenDocuments', () => {
       color: { $type: 'color', blue: { $value: blue } }
     } as unknown as DTCGDocument);
 
-    assert.deepEqual((document as Record<string, any>).$extensions, {
+    assert.deepEqual((document as Loose).$extensions, {
       studio: 'yours'
     });
   });
@@ -232,13 +232,12 @@ describe('mergeTokenDocuments', () => {
       })
     } as unknown as DTCGDocument;
     const { document } = mergeTokenDocuments(yours, file);
-    const details = (document as Record<string, any>).$extensions[
-      DTF_EXTENSION_KEY
-    ].tokensStudio;
+    const details = (document as Loose).$extensions[DTF_EXTENSION_KEY]
+      .tokensStudio;
 
     assert.deepEqual(details.order, ['core', 'light', 'brand']);
     assert.deepEqual(
-      details.themes.map(({ name }: { name: string }) => name),
+      (details.themes as unknown as { name: string }[]).map(({ name }) => name),
       ['Light', 'Dark, new', 'Brand']
     );
     assert.deepEqual(details.remainder.light, {
@@ -255,8 +254,9 @@ describe('mergeTokenDocuments', () => {
 
     // Only the file is Tokens Studio: its details come with it
     assert.deepEqual(
-      (mergeTokenDocuments(BASE, file).document as Record<string, any>)
-        .$extensions[DTF_EXTENSION_KEY].tokensStudio.order,
+      (mergeTokenDocuments(BASE, file).document as Loose).$extensions[
+        DTF_EXTENSION_KEY
+      ].tokensStudio.order,
       ['light', 'brand']
     );
   });

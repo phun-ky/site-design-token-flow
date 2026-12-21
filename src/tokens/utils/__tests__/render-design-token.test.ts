@@ -165,10 +165,12 @@ describe('renderDesignToken', () => {
       el('font-family-sans').querySelector('code')?.textContent,
       '"IBM Plex Sans", "Arial", sans-serif'
     );
+    // jsdom 31 serializes family names without quotes; check the families, not the quoting
     assert.equal(
-      (el('font-family-sans').querySelector('.text') as HTMLElement).style
-        .fontFamily,
-      '"IBM Plex Sans", "Arial", sans-serif'
+      (
+        el('font-family-sans').querySelector('.text') as HTMLElement
+      ).style.fontFamily.replaceAll('"', ''),
+      'IBM Plex Sans, Arial, sans-serif'
     );
     assert.equal(el('size-font-14').className, 'design-token font-size');
     assert.equal(el('size-font-14').dataset.value, '0.875rem');
@@ -205,7 +207,10 @@ describe('renderDesignToken', () => {
         ?.includes('font-variation-settings: "wght" 450'),
       true
     );
-    assert.equal(variable.style.fontFamily, '"IBM Plex Sans Var"');
+    assert.equal(
+      variable.style.fontFamily.replaceAll('"', ''),
+      'IBM Plex Sans Var'
+    );
   });
 
   it('renders shadow, border radius, border width and border tokens', () => {

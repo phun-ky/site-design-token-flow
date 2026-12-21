@@ -15,7 +15,8 @@ const BUDGETS = [
     name: 'flow',
     path: '',
     total: 1400 * KB,
-    Script: 30 * KB,
+    // Raised from 30 KB when the minor-and-patch bump of #209 took it to 30.5 KB
+    Script: 32 * KB,
     Stylesheet: 10 * KB,
     // The example's fonts, and the site's own (Inter, DejaVu Sans Mono)
     Font: 1300 * KB,

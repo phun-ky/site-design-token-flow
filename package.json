@@ -50,22 +50,22 @@
   "homepage": "https://github.com/phun-ky/site-design-token-flow#readme",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
-    "@types/node": "^24.19.4",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-phun-ky": "^3.0.3",
     "fast-check": "^4.11.0",
     "git-cz": "^4.9.0",
     "global-jsdom": "^31.0.0",
     "globals": "^17.15.0",
-    "html-validate": "^11.27.0",
+    "html-validate": "^11.29.0",
     "jsdom": "^31.0.1",
-    "prettier": "^3.10.2",
-    "tsx": "^4.23.15",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "yaml": "^2.9.1"
   },
   "config": {
@@ -80,7 +80,7 @@
   "dependencies": {
     "@phun-ky/arclace": "^1.4.2",
     "@phun-ky/typeof": "^3.0.10",
-    "@supabase/auth-js": "^2.120.0",
+    "@supabase/auth-js": "^2.120.1",
     "shiki": "^4.6.1"
   },
   "overrides": {
